@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title description">
+  <title id="title">Web development icon</title>
+  <desc id="description">A browser window with code brackets.</desc>
+  <rect width="900" height="560" rx="20" fill="#141820"/>
+  <rect x="310" y="145" width="280" height="220" rx="20" fill="#252d38" stroke="#dfe5ed" stroke-width="6"/>
+  <path d="M310 198h280" stroke="#465161" stroke-width="6"/>
+  <g fill="#e85d7b">
+    <circle cx="340" cy="172" r="7"/>
+    <circle cx="365" cy="172" r="7"/>
+    <circle cx="390" cy="172" r="7"/>
+  </g>
+  <path d="m408 250-38 34 38 34M492 250l38 34-38 34m-25-77-34 86" fill="none" stroke="#62c9d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+</svg>

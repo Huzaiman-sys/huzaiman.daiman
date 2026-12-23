@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title description">
+  <title id="title">Project placeholder icon</title>
+  <desc id="description">A blank project document with a plus symbol.</desc>
+  <rect width="900" height="560" rx="20" fill="#141820"/>
+  <path d="M370 130h120l55 55v225H370z" fill="#252d38" stroke="#dfe5ed" stroke-linejoin="round" stroke-width="6"/>
+  <path d="M490 130v60h55" fill="none" stroke="#62c9d4" stroke-linejoin="round" stroke-width="6"/>
+  <path d="M405 240h90M405 275h55" fill="none" stroke="#667386" stroke-linecap="round" stroke-width="8"/>
+  <circle cx="520" cy="340" r="48" fill="#e85d7b"/>
+  <path d="M520 316v48m-24-24h48" stroke="#fff" stroke-linecap="round" stroke-width="9"/>
+</svg>

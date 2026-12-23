@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title description">
+  <title id="title">RJ45 cable crimping icon</title>
+  <desc id="description">An Ethernet plug and cable crimper.</desc>
+  <rect width="900" height="560" rx="20" fill="#141820"/>
+  <path d="M450 72v72" fill="none" stroke="#62c9d4" stroke-linecap="round" stroke-width="14"/>
+  <rect x="405" y="140" width="90" height="108" rx="10" fill="#252d38" stroke="#dfe5ed" stroke-width="6"/>
+  <path d="M420 140v24m15-24v24m15-24v24m15-24v24m15-24v24" stroke="#e9bc62" stroke-width="6"/>
+  <path d="m385 208 65 64 65-64m-65 64-88 112m88-112 88 112" fill="none" stroke="#e85d7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  <circle cx="450" cy="272" r="13" fill="#62c9d4"/>
+</svg>

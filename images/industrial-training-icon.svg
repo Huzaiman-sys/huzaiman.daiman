@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title description">
+  <title id="title">Industrial training icon</title>
+  <desc id="description">A laptop and work briefcase represent practical training.</desc>
+  <rect width="900" height="560" rx="20" fill="#141820"/>
+  <rect x="330" y="145" width="240" height="165" rx="16" fill="#252d38" stroke="#dfe5ed" stroke-width="6"/>
+  <rect x="352" y="167" width="196" height="120" rx="8" fill="#1b222b"/>
+  <path d="M375 245h38l22-38 27 52 22-30h42" fill="none" stroke="#62c9d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+  <path d="M305 326h290l-30 30H335z" fill="#465161" stroke="#dfe5ed" stroke-linejoin="round" stroke-width="5"/>
+  <rect x="390" y="375" width="120" height="80" rx="12" fill="#252d38" stroke="#e85d7b" stroke-width="6"/>
+  <path d="M422 375v-16h56v16m-56 26h56m-28-10v20" fill="none" stroke="#e85d7b" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+</svg>

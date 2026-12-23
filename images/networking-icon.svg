@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title description">
+  <title id="title">Network connection icon</title>
+  <desc id="description">Three devices connect to a central network switch.</desc>
+  <rect width="900" height="560" rx="20" fill="#141820"/>
+  <path d="M300 145L395 230M450 145V230M600 145L505 230" fill="none" stroke="#667386" stroke-linecap="round" stroke-width="10"/>
+
+  <g fill="#202833" stroke-width="5">
+    <rect x="265" y="65" width="70" height="70" rx="12" stroke="#e85d7b"/>
+    <rect x="415" y="65" width="70" height="70" rx="12" stroke="#62c9d4"/>
+    <rect x="565" y="65" width="70" height="70" rx="12" stroke="#e9bc62"/>
+  </g>
+  <g fill="#dfe5ed">
+    <circle cx="300" cy="96" r="10"/>
+    <circle cx="450" cy="96" r="10"/>
+    <circle cx="600" cy="96" r="10"/>
+  </g>
+  <g fill="none" stroke="#dfe5ed" stroke-linecap="round" stroke-width="6">
+    <path d="M288 121h24M438 121h24M588 121h24"/>
+  </g>
+
+  <rect x="355" y="230" width="190" height="130" rx="20" fill="#252d38" stroke="#dfe5ed" stroke-width="5"/>
+  <path d="M355 270h190" stroke="#465161" stroke-width="5"/>
+  <g fill="#e85d7b">
+    <circle cx="384" cy="250" r="6"/>
+    <circle cx="406" cy="250" r="6"/>
+    <circle cx="428" cy="250" r="6"/>
+  </g>
+  <g fill="#62c9d4">
+    <rect x="383" y="300" width="30" height="18" rx="5"/>
+    <rect x="435" y="300" width="30" height="18" rx="5"/>
+    <rect x="487" y="300" width="30" height="18" rx="5"/>
+  </g>
+</svg>

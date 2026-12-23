@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b33">
+  <meta name="description" content="MPP KVT E-Vote">
+  <title>MPP KVT | E-Vote</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #101b33;
+      --navy-2: #1c2b4c;
+      --blue: #4263eb;
+      --blue-soft: #edf1ff;
+      --green: #159570;
+      --green-soft: #e7f7f1;
+      --amber: #d18a1d;
+      --amber-soft: #fff5df;
+      --red: #d05252;
+      --ink: #1c2740;
+      --muted: #78839a;
+      --line: #e9edf4;
+      --surface: #fff;
+      --canvas: #f5f7fb;
+      --shadow: 0 12px 32px rgba(27, 44, 80, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 252px; flex: 0 0 252px; min-height: 100vh; display: flex; flex-direction: column;
+      padding: 25px 16px 18px; color: #dce5fa;
+      background: radial-gradient(ellipse at 10% 0%, #24375e 0, transparent 38%), var(--navy);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 9px 28px; }
+    .brand-mark {
+      display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px;
+      color: #fff; background: linear-gradient(145deg, #6e8aff, #4263eb); font-size: 19px;
+      box-shadow: 0 8px 18px #4263eb44;
+    }
+    .brand-name { color: white; font-size: 15px; font-weight: 750; letter-spacing: .03em; }
+    .brand-caption { margin-top: 3px; color: #91a1c0; font-size: 11px; }
+    .nav-label { padding: 15px 11px 8px; color: #8493b0; font-size: 10px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px; width: 100%; margin: 2px 0; padding: 11px 12px;
+      border: 0; border-radius: 9px; color: #b6c2d9; background: transparent; text-align: left;
+      font-size: 13px; font-weight: 550; transition: .18s ease;
+    }
+    .nav-link:hover { color: #fff; background: #ffffff10; }
+    .nav-link.active { color: #fff; background: linear-gradient(100deg, #4263eb, #526ff0); box-shadow: 0 7px 16px #4263eb35; }
+    .nav-icon { display: inline-grid; width: 19px; place-items: center; font-size: 15px; }
+    .sidebar-spacer { flex: 1; }
+    .demo-badge { margin: 12px 7px 16px; padding: 12px; border: 1px solid #ffffff16; border-radius: 11px; background: #ffffff08; }
+    .demo-badge strong { display: block; color: #fff; font-size: 12px; }
+    .demo-badge span { display: block; margin-top: 5px; color: #9cabc5; font-size: 11px; line-height: 1.5; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 14px 8px 0; border-top: 1px solid #ffffff15; }
+    .avatar { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 50%; color: #34446a; background: #dbe5ff; font-size: 12px; font-weight: 800; }
+    .profile strong { display: block; color: #f4f6fb; font-size: 12px; }
+    .profile small { color: #95a4bf; font-size: 10px; }
+    .main { min-width: 0; flex: 1; }
+    .topbar {
+      position: sticky; z-index: 3; top: 0; display: flex; min-height: 76px; align-items: center;
+      justify-content: space-between; gap: 16px; padding: 12px 34px; border-bottom: 1px solid var(--line);
+      background: #ffffffed; backdrop-filter: blur(12px);
+    }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .top-title { margin-top: 4px; color: var(--ink); font-size: 17px; font-weight: 750; }
+    .top-actions { display: flex; align-items: center; gap: 11px; }
+    .search { width: min(230px, 24vw); padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; outline: 0; background: #fafbfe; font-size: 12px; }
+    .search:focus, input:focus, select:focus, textarea:focus { border-color: #9aabff; box-shadow: 0 0 0 3px #4263eb16; outline: 0; }
+    .icon-button { position: relative; display: grid; width: 37px; height: 37px; place-items: center; border: 1px solid var(--line); border-radius: 10px; color: #596781; background: #fff; }
+    .icon-button::after { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border: 1px solid #fff; border-radius: 50%; background: #e05b64; content: ""; }
+    .demo-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 34px; border-bottom: 1px solid #dfe6ff; color: #324caa; background: #eef2ff; font-size: 11px; font-weight: 650; }
+    .demo-banner button { padding: 5px 9px; border: 1px solid #ccd6ff; border-radius: 7px; color: #354eaa; background: #fff; font-size: 10px; font-weight: 700; }
+    .content { width: min(1440px, 100%); margin: 0 auto; padding: 30px 34px 50px; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 23px; }
+    .page-heading h1 { margin: 0; font-size: 23px; letter-spacing: -.025em; }
+    .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .eyebrow { margin-bottom: 8px; color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .btn { display: inline-flex; min-height: 37px; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 700; transition: .15s ease; }
+    .btn:hover { filter: brightness(.96); transform: translateY(-1px); }
+    .btn.secondary { border-color: var(--line); color: #44516a; background: #fff; }
+    .btn.ghost { border-color: #dbe2ff; color: var(--blue); background: var(--blue-soft); }
+    .btn.danger { color: var(--red); background: #fff0f0; }
+    .btn.small { min-height: 30px; padding: 0 10px; font-size: 11px; }
+    .card { border: 1px solid #edf0f5; border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+    .card-pad { padding: 20px; }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .card-title-row h2, .card h2 { margin: 0; font-size: 14px; }
+    .card-title-row p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .muted { color: var(--muted); }
+    .tiny { font-size: 11px; }
+    .grid { display: grid; gap: 17px; }
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
+    .stat-card { display: flex; min-height: 120px; align-items: flex-start; justify-content: space-between; padding: 18px; }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .stat-value { margin-top: 11px; font-size: 25px; font-weight: 780; letter-spacing: -.04em; }
+    .stat-foot { margin-top: 6px; color: var(--muted); font-size: 10px; }
+    .stat-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; color: var(--blue); background: var(--blue-soft); font-size: 17px; }
+    .stat-icon.green { color: var(--green); background: var(--green-soft); }
+    .stat-icon.amber { color: var(--amber); background: var(--amber-soft); }
+    .stat-icon.purple { color: #8a56c4; background: #f4eefe; }
+    .dashboard-grid { grid-template-columns: minmax(0, 1.5fr) minmax(270px, .9fr); }
+    .status-line { display: flex; align-items: center; gap: 10px; padding: 13px 14px; border: 1px solid #cceee1; border-radius: 10px; color: #147852; background: #effaf5; font-size: 12px; font-weight: 700; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #20ab79; box-shadow: 0 0 0 4px #20ab7920; }
+    .status-line span:last-child { margin-left: auto; color: #648576; font-size: 10px; font-weight: 500; }
+    .chart { display: flex; height: 174px; align-items: end; gap: 10px; padding: 12px 3px 0; border-bottom: 1px solid var(--line); }
+    .bar-group { display: flex; height: 100%; flex: 1; flex-direction: column; align-items: center; justify-content: end; gap: 7px; }
+    .bar { width: min(32px, 72%); min-height: 5px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #7890ff, #4263eb); }
+    .bar-label { padding-bottom: 8px; color: #8c96a9; font-size: 9px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; color: #7a8497; font-size: 10px; }
+    .legend i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 2px; background: var(--blue); }
+    .leader { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .leader:last-child { border-bottom: 0; }
+    .person-mark { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 11px; color: #465e91; background: linear-gradient(140deg, #eaf0ff, #dce5ff); font-size: 12px; font-weight: 800; }
+    .leader-info { min-width: 0; flex: 1; }
+    .leader-info strong { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .leader-info small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .vote-count { color: var(--ink); font-size: 12px; font-weight: 800; }
+    .bottom-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 18px; }
+    .dept-row { display: grid; grid-template-columns: 90px 1fr 40px; align-items: center; gap: 12px; margin: 15px 0; font-size: 10px; }
+    .progress { height: 7px; overflow: hidden; border-radius: 20px; background: #edf0f6; }
+    .progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6280ff, #4263eb); }
+    .activity { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .activity:last-child { border: 0; }
+    .activity-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: 4px; border-radius: 50%; background: #4b78ee; }
+    .activity p { margin: 0; font-size: 10px; line-height: 1.6; }
+    .activity small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 11px 13px; color: #8a94a8; background: #fafbfe; font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 13px; border-top: 1px solid #f0f2f6; color: #46516a; font-size: 11px; vertical-align: middle; }
+    tr:hover td { background: #fcfdff; }
+    .person-cell { display: flex; min-width: 175px; align-items: center; gap: 9px; }
+    .person-cell .person-mark { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; font-size: 10px; }
+    .person-cell strong { display: block; color: var(--ink); font-size: 11px; }
+    .person-cell small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; font-size: 9px; font-weight: 750; white-space: nowrap; }
+    .pill.green { color: #147852; background: var(--green-soft); }
+    .pill.amber { color: #a56a11; background: var(--amber-soft); }
+    .pill.red { color: #ba4646; background: #fff0f0; }
+    .pill.blue { color: #3c57c0; background: var(--blue-soft); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 0 0 15px; }
+    .toolbar input, .toolbar select, .field input, .field select, .field textarea {
+      width: 100%; min-height: 38px; padding: 9px 11px; border: 1px solid #e4e8f0; border-radius: 8px; color: var(--ink); background: #fff; font-size: 11px;
+    }
+    .toolbar input { width: min(250px, 100%); }
+    .toolbar select { width: auto; min-width: 140px; }
+    .candidate-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .candidate-card { overflow: hidden; }
+    .candidate-cover { display: flex; height: 126px; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #243e78, #7890df); }
+    .candidate-cover.alt { background: linear-gradient(135deg, #176b65, #81c5a9); }
+    .candidate-cover.warm { background: linear-gradient(135deg, #87583e, #d8a56f); }
+    .candidate-cover.violet { background: linear-gradient(135deg, #584087, #ad8cdb); }
+    .candidate-cover span { display: grid; width: 72px; height: 72px; place-items: center; border: 3px solid #ffffff78; border-radius: 50%; background: #ffffff25; font-size: 21px; font-weight: 800; }
+    .candidate-body { padding: 16px; }
+    .candidate-body h3 { margin: 9px 0 4px; font-size: 13px; }
+    .candidate-body p { margin: 0; color: var(--muted); font-size: 10px; }
+    .candidate-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .two-col { grid-template-columns: minmax(0, 1.3fr) minmax(255px, .7fr); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; margin-bottom: 6px; color: #526079; font-size: 10px; font-weight: 700; }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .field-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .notice { padding: 13px; border-radius: 9px; color: #53617b; background: #f5f7fc; font-size: 10px; line-height: 1.6; }
+    .result-row { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(140px, 2fr) 55px; align-items: center; gap: 15px; margin: 18px 0; }
+    .result-row strong { font-size: 11px; }
+    .result-row .progress { height: 10px; }
+    .result-row .progress span { background: linear-gradient(90deg, #4d70f2, #8b9eff); }
+    .rank { display: inline-grid; width: 24px; height: 24px; place-items: center; border-radius: 8px; color: #556ba9; background: #eef1ff; font-size: 10px; font-weight: 800; }
+    .vote-hero { margin-bottom: 18px; padding: 22px; border-radius: 14px; color: #fff; background: linear-gradient(115deg, #15264c, #3653a4); }
+    .vote-hero h2 { margin: 8px 0; font-size: 19px; }
+    .vote-hero p { margin: 0; color: #d1dcfa; font-size: 11px; }
+    .vote-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; transition: .18s ease; }
+    .vote-card:hover { border-color: #9aaeff; transform: translateY(-2px); }
+    .vote-card.selected { border: 2px solid var(--blue); background: #f7f8ff; box-shadow: 0 6px 18px #4263eb18; }
+    .vote-card .candidate-cover { height: 100px; border-radius: 8px; }
+    .vote-card h3 { margin: 12px 0 4px; font-size: 12px; }
+    .vote-card p { margin: 0; color: var(--muted); font-size: 10px; }
+    .vote-card input { margin-right: 6px; accent-color: var(--blue); }
+    .vote-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 17px; }
+    .login-screen { display: grid; min-height: calc(100vh - 136px); place-items: center; }
+    .login-card { width: min(430px, 100%); padding: 30px; }
+    .login-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 5px 0 22px; }
+    .login-brand .brand-mark { width: 46px; height: 46px; }
+    .login-card h1 { margin: 0; text-align: center; font-size: 19px; }
+    .login-card > p { margin: 8px 0 20px; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.6; }
+    .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 17px; padding: 4px; border-radius: 9px; background: #f1f3f8; }
+    .role-switch button { min-height: 34px; border: 0; border-radius: 7px; color: #68748b; background: transparent; font-size: 11px; font-weight: 700; }
+    .role-switch button.active { color: var(--blue); background: #fff; box-shadow: 0 2px 7px #26375712; }
+    .login-card .btn { width: 100%; min-height: 41px; }
+    .login-card .field input { min-height: 41px; }
+    .footnote { margin-top: 17px; color: #9aa3b3; text-align: center; font-size: 9px; }
+    .demo-overlay { position: fixed; z-index: 2000; inset: 0; display: grid; place-items: center; padding: 18px; background: #101b3380; }
+    .demo-modal { width: min(450px, 100%); padding: 22px; border-radius: 14px; color: var(--ink); background: #fff; box-shadow: 0 22px 65px #111a3040; }
+    .demo-modal h2 { margin: 0 0 7px; font-size: 16px; }
+    .demo-modal p { color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .demo-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .toast { position: fixed; z-index: 15; right: 22px; bottom: 22px; max-width: min(360px, calc(100vw - 44px)); padding: 12px 15px; border-radius: 10px; color: #fff; background: var(--navy); box-shadow: var(--shadow); font-size: 11px; animation: appear .2s ease-out; }
+    body.classic-screen { background: #fff; }
+    body.classic-screen .sidebar, body.classic-screen .topbar, body.classic-screen .demo-banner { display: none !important; }
+    body.classic-screen .shell { display: block; min-height: 100vh; }
+    body.classic-screen .main { min-height: 100vh; }
+    body.classic-screen .content { width: 100%; max-width: none; min-height: 100vh; margin: 0; padding: 0; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .empty { padding: 30px; color: var(--muted); text-align: center; font-size: 12px; }
+    .mobile-menu { display: none; }
+    @media (max-width: 1050px) {
+      .sidebar { width: 220px; flex-basis: 220px; }
+      .content { padding-right: 22px; padding-left: 22px; }
+      .topbar { padding-right: 22px; padding-left: 22px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .candidate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: fixed; z-index: 8; top: 0; bottom: 0; left: 0; width: 252px; transform: translateX(-105%); transition: transform .2s ease; box-shadow: 18px 0 35px #0e18352b; }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+      .topbar { min-height: 66px; padding: 10px 15px; }
+      .demo-banner { padding: 8px 15px; font-size: 10px; }
+      .top-left { display: flex; align-items: center; gap: 10px; }
+      .top-title { font-size: 14px; }
+      .search { display: none; }
+      .content { padding: 22px 15px 38px; }
+      .dashboard-grid, .bottom-grid, .two-col { grid-template-columns: 1fr; }
+      .page-heading { align-items: flex-start; }
+    }
+    @media (max-width: 520px) {
+      .stats-grid { gap: 10px; }
+      .stat-card { min-height: 105px; padding: 13px; }
+      .stat-value { font-size: 22px; }
+      .stat-icon { width: 32px; height: 32px; }
+      .candidate-grid { grid-template-columns: 1fr; }
+      .page-heading h1 { font-size: 19px; }
+      .page-heading .btn { padding: 0 9px; font-size: 10px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .result-row { grid-template-columns: minmax(88px, .8fr) minmax(60px, 1.4fr) 40px; gap: 9px; }
+      .login-card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="overlayRoot"></div>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <script>
+    const storagePrefix = "mpp-kvt-demo:";
+    function cloneData(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+    function loadDemoValue(key, fallback) {
+      try {
+        const saved = localStorage.getItem(storagePrefix + key);
+        return saved === null ? cloneData(fallback) : JSON.parse(saved);
+      } catch (error) {
+        console.error(`Unable to load demo data "${key}".`, error);
+        window.setTimeout(() => toast("Saved demo data could not be loaded. Showing the original sample data."), 0);
+        return cloneData(fallback);
+      }
+    }
+    function saveDemoValue(key, value) {
+      try {
+        localStorage.setItem(storagePrefix + key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        console.error(`Unable to save demo data "${key}".`, error);
+        toast("Browser storage is unavailable. This change will not persist after closing the page.");
+        return false;
+      }
+    }
+    const defaultCandidates = [
+      { id: "c-1", name: "Ariana Tan", party: "Student Voice", votes: 286, color: "", manifesto: "More study spaces and student-led campus events." },
+      { id: "c-2", name: "Daniel Amir", party: "Campus Forward", votes: 241, color: "alt", manifesto: "Better campus connectivity and greener shared spaces." },
+      { id: "c-3", name: "Sofia Lim", party: "Independent", votes: 198, color: "warm", manifesto: "A stronger student feedback and support network." },
+      { id: "c-4", name: "Rayyan Hakim", party: "Student Voice", votes: 164, color: "violet", manifesto: "Practical skills workshops and club funding." },
+      { id: "c-5", name: "Mei Xin Lee", party: "Campus Forward", votes: 119, color: "", manifesto: "Safer walkways and refreshed common areas." }
+    ];
+    const defaultStudents = [
+      { name: "Aqil Rahman", id: "STU-24018", dept: "Information Technology", status: "Active", voted: true },
+      { name: "Nur Aina", id: "STU-24027", dept: "Business Studies", status: "Active", voted: true },
+      { name: "Jason Wong", id: "STU-24036", dept: "Electrical Technology", status: "Active", voted: false },
+      { name: "Siti Hana", id: "STU-24044", dept: "Information Technology", status: "Active", voted: false },
+      { name: "Farid Iskandar", id: "STU-24052", dept: "Automotive Technology", status: "Inactive", voted: false },
+      { name: "Chloe Tan", id: "STU-24063", dept: "Business Studies", status: "Active", voted: true }
+    ];
+    const defaultAdmins = [
+      { name: "Demo Administrator", username: "admin.demo", role: "Super admin", status: "Active" },
+      { name: "Election Officer", username: "officer.demo", role: "Election admin", status: "Active" },
+      { name: "Support Account", username: "support.demo", role: "Viewer", status: "Inactive" }
+    ];
+    let candidates = loadDemoValue("candidates", defaultCandidates);
+    let students = loadDemoValue("students", defaultStudents);
+    let admins = loadDemoValue("admins", defaultAdmins);
+    let schedule = loadDemoValue("schedule", { start: "2026-12-21T08:00", end: "2026-12-21T17:00", name: "MPP Student Council Election 2026" });
+    let pendingNomineeId = null;
+    let activePage = "login";
+    let selectedCandidate = -1;
+    let loginRole = "admin";
+    let candidateFilter = "";
+    let studentFilter = "";
+    let voteSubmitted = loadDemoValue("voteSubmitted", false);
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+    function initials(name) {
+      return name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
+    function pageHeading(kicker, title, description, action = "") {
+      return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
+    }
+    function stat(label, value, note, icon, tone = "") {
+      return `<article class="card stat-card"><div><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-foot">${note}</div></div><div class="stat-icon ${tone}">${icon}</div></article>`;
+    }
+    function avatar(name, tone = "") {
+      return `<div class="person-mark ${tone}">${initials(name)}</div>`;
+    }
+    function candidateCover(candidate, extra = "") {
+      return `<div class="candidate-cover ${candidate.color || ""} ${extra}"><span>${initials(candidate.name)}</span></div>`;
+    }
+    function legacyScreen(styles, content) {
+      return `<style>${styles}</style><main class="legacy-root">${content}</main>`;
+    }
+    function renderDashboard() {
+      const totalVotes = candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
+      const departments = [...new Set(students.map(student => student.dept))];
+      const styles = `
+        .legacy-root{font-family:'Segoe UI',sans-serif;min-height:100vh;background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),url('../admin/mpp.jpg') no-repeat center center fixed;background-size:cover;color:#111}
+        .header{background:linear-gradient(90deg,#1f2937,#111827);color:white;padding:25px;text-align:center}.header h2{margin:0;font-size:28px}
+        .nav{margin-top:15px;text-align:center}.nav a{display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;margin:5px;font-weight:bold}.nav a.logout{background:#dc2626}
+        .container{padding:30px;max-width:1200px;margin:auto}.card{background:rgba(255,255,255,.95);padding:20px;border-radius:15px;margin-bottom:25px}
+        .status-box{padding:18px;border-radius:12px;font-weight:bold;font-size:18px;text-align:center;margin-bottom:25px}.status-live{background:#dcfce7;color:#166534}
+        .stat-number{font-size:22px;font-weight:bold;color:#2563eb}.calon-grid,.parti-grid,.jabatan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+        .jabatan-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));justify-items:center}.jabatan-card{width:120px;height:120px;border-radius:50%;background:conic-gradient(#2563eb 0deg,#2563eb calc(var(--peratus)*3.6deg),#f3f4f6 calc(var(--peratus)*3.6deg));display:flex;justify-content:center;align-items:center;position:relative;box-shadow:0 4px 6px #0000001a;transition:transform .2s}
+        .jabatan-card:after{content:'';position:absolute;width:60px;height:60px;background:#fff;border-radius:50%;z-index:1}.jabatan-card .label{position:absolute;z-index:2;text-align:center}.jabatan-card .label b{display:block;font-size:12px;margin-top:2px}.jabatan-card .label div{font-size:11px}.jabatan-card:hover{transform:scale(1.08)}
+        .calon-card,.parti-card{border-radius:12px;padding:12px;text-align:center;border:3px solid transparent}.menang{border-color:#16a34a;background:#ecfdf5}.kalah{border-color:#dc2626;background:#fef2f2}
+        .parti-mark{display:grid;width:80px;height:80px;margin:0 auto 8px;place-items:center;border-radius:50%;color:#1d2671;background:#e8edff;font-size:20px;font-weight:bold}.candidate-mark{display:grid;width:100%;height:180px;place-items:center;border-radius:9px;color:#1d2671;background:linear-gradient(135deg,#dbeafe,#f1f5f9);font-size:35px;font-weight:bold}.calon-card .parti-logo{display:grid;width:50px;height:50px;margin:5px auto;place-items:center;border-radius:50%;color:#1d2671;background:#e8edff;font-size:12px;font-weight:bold}
+        @media(max-width:650px){.header{padding:20px 12px}.header h2{font-size:21px}.container{padding:15px}.nav a{padding:9px 11px;font-size:12px}.card{padding:15px}}
+      `;
+      const results = [...candidates].sort((a, b) => b.votes - a.votes);
+      const winner = results[0];
+      const groups = [...new Set(candidates.map(candidate => candidate.party))].map(group => ({
+        name: group,
+        votes: candidates.filter(candidate => candidate.party === group).reduce((sum, candidate) => sum + candidate.votes, 0)
+      }));
+      const majority = Math.max(...groups.map(group => group.votes));
+      const nav = `<div class="nav">
+        <a href="#" data-page="schedule">Pengurusan Masa</a><a href="#" data-page="candidates">Pengurusan Calon</a>
+        <a href="#" data-page="students">Pengurusan Pelajar</a><a href="#" data-page="admins">Pengurusan Admin</a>
+        <a href="#" data-page="studentStatus">Status Pelajar</a><a href="#" data-page="audit">Audit Log</a>
+        <a href="#" data-page="results">📊 Keputusan Penuh</a>
+        <a href="#" class="logout" data-page="login">Log Keluar</a></div>`;
+      return legacyScreen(styles, `<div class="header"><h2>DASHBOARD ADMIN SISTEM E-VOTE MPP KVT</h2>
+        <p>Login sebagai: <b>admin</b></p><p>SELAMAT DATANG <b>Administrator</b></p>${nav}</div>
+        <div class="container">
+          <div class="card"><h3>🟢 Status Undian</h3><div class="status-box status-live">SEDANG BERJALAN</div></div>
+          <div class="card"><h3>📌 Statistik Pengundian</h3><p>Jumlah Pelajar: <span class="stat-number">1,248</span></p><p>Sudah Mengundi: <span class="stat-number">${totalVotes.toLocaleString()}</span></p><p>Belum Mengundi: <span class="stat-number">${Math.max(0, 1248 - totalVotes).toLocaleString()}</span></p></div>
+          <div class="card"><h3>📊 Statistik Mengundi Mengikut Jabatan</h3><div class="jabatan-grid">${departments.map((dept, index) => `<div class="jabatan-card" style="--peratus:${[82,71,64,58][index % 4]}"><div class="label"><div>${students.filter(student => student.dept === dept && student.voted).length} / ${students.filter(student => student.dept === dept).length}</div><b>${escapeHTML(dept)}</b><div>${[82,71,64,58][index % 4]}%</div></div></div>`).join("")}</div></div>
+          <div class="card"><h3>🏆 Pemenang Sementara</h3><p><b>${escapeHTML(winner ? winner.name : "-")}</b> — ${winner ? winner.votes : 0} undi</p></div>
+          <div class="card"><h3>Keputusan Parti</h3><div class="parti-grid">${groups.map(group => `<div class="parti-card ${group.votes === majority ? "menang" : "kalah"}"><div class="parti-mark">${escapeHTML(initials(group.name))}</div><b>${escapeHTML(group.name)}</b><br>${group.votes} undi<br><b>${group.votes === majority ? "KERAJAAN" : "PEMBANGKANG"}</b></div>`).join("")}</div></div>
+          <div class="card"><h3>Keputusan Calon</h3><div class="calon-grid">${results.map((candidate, index) => `<div class="calon-card ${candidate.votes === (winner ? winner.votes : 0) ? "menang" : "kalah"}"><b>#${index + 1}</b><div class="candidate-mark">${escapeHTML(initials(candidate.name))}</div><b>${escapeHTML(candidate.name)}</b><br><span class="parti-logo">${escapeHTML(initials(candidate.party))}</span><br><b>${escapeHTML(candidate.party)}</b><br>${candidate.votes} undi</div>`).join("")}</div></div>
+        </div>`);
+    }
+    function renderCandidates() {
+      const styles = `
+        .legacy-root{min-height:100vh;padding:1px 0;background:#eef2f7;font-family:Arial,sans-serif;color:#111}
+        .container{max-width:1100px;margin:auto;padding:20px}.nav a{display:inline-block;background:#1d2671;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none}
+        .success{background:#d1fae5;padding:12px;border-radius:8px;margin-bottom:15px;text-align:center;font-weight:bold}
+        .candidate-form{background:#fff;padding:20px;border-radius:10px;margin-bottom:25px}.candidate-form input,.candidate-form textarea{width:100%;padding:10px;margin:6px 0 12px}.candidate-form label{font-weight:bold}
+        .candidate-card{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;display:flex;gap:15px;position:relative}
+        .candidate-no{position:absolute;top:-10px;left:-10px;background:#1d2671;color:#fff;width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+        .candidate-photo{width:150px;height:150px;flex:0 0 150px;display:grid;place-items:center;object-fit:contain;background:#f4f4f4;border-radius:10px;color:#1d2671;font-size:32px;font-weight:bold}
+        .candidate-info{flex:1;min-width:0}.candidate-party{display:flex;align-items:center;gap:8px;background:#1d2671;color:#fff;padding:6px 10px;border-radius:6px;width:max-content;max-width:100%}
+        .candidate-party-mark{display:grid;width:30px;height:30px;place-items:center;border-radius:4px;color:#1d2671;background:#fff;font-size:10px;font-weight:bold}
+        .candidate-name{font-size:18px;font-weight:bold;margin-top:6px}.candidate-manifesto{background:#fafafa;padding:10px;border-left:4px solid #1d2671;margin-top:6px;white-space:pre-line}
+        .candidate-actions{display:flex;gap:15px;margin-top:10px}.candidate-actions button{padding:0;border:0;background:transparent;font-weight:bold}.candidate-edit{color:#2563eb}.candidate-delete{color:#dc2626}
+        #popup{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1400}#popup .box{background:#fff;width:min(440px,calc(100vw - 28px));max-height:90vh;overflow:auto;padding:25px;border-radius:12px}
+        #popup input,#popup textarea{width:100%;padding:10px;margin:5px 0 12px}#popup label{font-weight:bold}
+        @media(max-width:600px){.candidate-card{flex-direction:column}.candidate-photo{width:100%;height:180px;flex-basis:180px}.container{padding:15px}.candidate-party{width:auto}}
+      `;
+      const nomination = pendingNomineeId ? students.find(student => student.id === pendingNomineeId) : null;
+      return legacyScreen(styles, `<div class="container">
+        <div class="nav"><a href="#" data-page="dashboard">⬅ Dashboard</a></div>
+        <h2>Pengurusan Calon Pilihan Raya Kolej Vokasional Tawau</h2>
+        <form class="candidate-form" id="nominateForm"><label>No Kad Pengenalan Pelajar</label><input id="nomineeId" type="text" required><button type="submit">Cari Pelajar</button></form>
+        ${nomination ? `<div id="popup"><div class="box"><form id="candidateConfirmForm"><h3>Adakah ini pelajar yang mahu dicalonkan?</h3><p><b>${escapeHTML(nomination.name)}</b></p><p>${escapeHTML(nomination.id)}</p><label>Manifesto</label><textarea id="newManifesto" required></textarea><label>Nama Parti</label><input id="newParty" required><label>Gambar Calon</label><input type="file" accept="image/*"><label>Logo Parti</label><input type="file" accept="image/*"><button type="submit">✅ Ya, Calonkan</button> <button type="button" class="candidate-delete" data-action="cancel-nomination">❌ Tidak</button></form></div></div>` : ""}
+        <h2>Senarai Calon</h2>
+        ${candidates.map((candidate, index) => `<div class="candidate-card"><div class="candidate-no">${String(index + 1).padStart(2, "0")}</div><div class="candidate-photo">${escapeHTML(initials(candidate.name))}</div><div class="candidate-info"><div class="candidate-party"><span class="candidate-party-mark">${escapeHTML(initials(candidate.party))}</span>${escapeHTML(candidate.party)}</div><div class="candidate-name">${escapeHTML(candidate.name)}</div><div class="candidate-manifesto">${escapeHTML(candidate.manifesto)}</div><div class="candidate-actions"><button class="candidate-edit" data-action="edit-candidate" data-id="${escapeHTML(candidate.id)}">✏ Edit</button><button class="candidate-delete" data-action="delete-candidate" data-id="${escapeHTML(candidate.id)}">🗑 Padam</button></div></div></div>`).join("")}
+        </div>`);
+    }
+    function renderStudents() {
+      const styles = `
+        *{box-sizing:border-box}.legacy-root{font-family:Poppins,'Segoe UI',sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:25px;background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),url('../admin/pelajar.jpg') no-repeat center center;background-size:cover}
+        .student-box{background:#fff;width:min(480px,100%);padding:30px;border-radius:18px}.student-box h2{text-align:center}.student-box label{font-weight:600;font-size:13px}
+        .student-box input,.student-box select{width:100%;padding:12px;margin:6px 0 15px;border-radius:10px;border:1px solid #c7d2fe}
+        .student-box button{width:100%;padding:13px;background:#2563eb;color:#fff;border:0;border-radius:12px;cursor:pointer}
+        .student-box hr{margin:25px 0}.student-box .back{text-align:center;margin-top:20px}.student-box .back button{width:auto;padding:10px 18px;border-radius:10px;background:#e5e7eb;color:#111;font-weight:600}
+      `;
+      return legacyScreen(styles, `<div class="student-box"><h2>➕ Tambah Pelajar</h2>
+        <form id="studentAddForm"><label>Nama Penuh</label><input id="studentName" required>
+        <label>Kad Matrik</label><input id="studentId" required>
+        <label>Kad Pengenalan</label><input id="studentIc" required>
+        <label>Jabatan</label><input id="studentDept" placeholder="Contoh: Jabatan Teknologi Maklumat" required>
+        <button type="submit">Simpan Pelajar</button></form>
+        <hr><form id="csvForm"><label>Import Pelajar (CSV)</label><input id="csvFile" type="file" accept=".csv" required><button type="submit">Import CSV</button></form>
+        <div class="back"><button type="button" data-page="dashboard">⬅ Kembali ke Dashboard</button></div>
+        </div>`);
+    }
+    function renderAdmins() {
+      const styles = `
+        .legacy-root{font-family:Poppins,'Segoe UI',sans-serif;min-height:100vh;color:white;background:linear-gradient(135deg,#020617,#0f172a)}
+        .header{display:flex;justify-content:space-between;align-items:center;padding:18px 40px;background:#ffffff0d;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff14}
+        .left{display:flex;align-items:center;gap:14px}.logo{width:50px;height:50px;border-radius:12px;background:#fff;padding:6px}
+        .title{font-size:18px;font-weight:bold}.subtitle{font-size:12px;opacity:.7}.header button{color:#fff;background:#06b6d4;padding:10px 18px;border:0;border-radius:10px;font-weight:bold}
+        .admin-layout{display:grid;grid-template-columns:380px 1fr;gap:30px;padding:40px}.admin-box{background:#ffffff0d;padding:30px;border-radius:20px;backdrop-filter:blur(10px)}
+        .admin-box h2{text-align:center}.admin-box input{width:100%;padding:12px;margin-bottom:12px;border-radius:10px;border:0}.admin-box form>button{width:100%;padding:12px;border:0;border-radius:10px;background:#22c55e;font-weight:bold;cursor:pointer}
+        .admin-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}.admin-card{background:#ffffff0d;padding:20px;border-radius:18px;backdrop-filter:blur(10px);transition:.3s}
+        .admin-card:hover{transform:translateY(-5px);box-shadow:0 0 25px #00ffff4d}.admin-name{font-size:18px;font-weight:bold}.admin-username{font-size:14px;opacity:.7}
+        .admin-status{margin-top:8px;font-weight:bold}.admin-active{color:lime}.admin-inactive{color:#f87171}.admin-inactive-btn{margin-top:15px;padding:8px 14px;border:0;border-radius:8px;background:#f59e0b;color:#fff;font-weight:bold}
+        @media(max-width:850px){.admin-layout{grid-template-columns:1fr;padding:20px}.header{padding:15px;gap:15px}.title{font-size:14px}}
+      `;
+      return legacyScreen(styles, `<div class="header"><div class="left"><img src="../admin/mpp.jpg" class="logo" alt="MPP"><div><div class="title">Sistem E-Vote Kolej Vokasional Tawau</div><div class="subtitle">Panel Pengurusan Admin</div></div></div><button type="button" data-page="dashboard">⬅ Dashboard</button></div>
+        <div class="admin-layout"><div class="admin-box"><h2>➕ Tambah Admin</h2><form id="adminAddForm"><input id="adminName" placeholder="Nama Penuh" required><input id="adminUsername" placeholder="Username" required><input id="adminPassword" type="password" placeholder="Password" required><button type="submit">Tambah Admin</button></form></div>
+        <div><h2>Senarai Admin Sistem E-Vote MPP</h2><div class="admin-list">${admins.map(admin => `<div class="admin-card"><div class="admin-name">${escapeHTML(admin.name)}</div><div class="admin-username">@${escapeHTML(admin.username)}</div><div class="admin-status ${admin.status === "Active" ? "admin-active" : "admin-inactive"}">Status: ${escapeHTML(admin.status)}</div>${admin.status === "Active" ? `<button class="admin-inactive-btn" data-action="toggle-admin" data-id="${escapeHTML(admin.username)}">Set Inactive</button>` : ""}</div>`).join("")}</div></div></div>`);
+    }
+    function renderSchedule() {
+      const startText = schedule.start ? new Date(schedule.start).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" }) : "Belum ditetapkan";
+      const endText = schedule.end ? new Date(schedule.end).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" }) : "Belum ditetapkan";
+      const styles = `
+        .legacy-root{font-family:Inter,'Segoe UI',sans-serif;min-height:100vh;padding:1px 0;color:#111827;background:linear-gradient(135deg,#eef2ff,#f8fafc)}
+        .schedule-container{max-width:950px;margin:50px auto;padding:0 15px}.widget{background:linear-gradient(135deg,#4f46e5,#22c55e);color:#fff;border-radius:20px;padding:25px 30px;box-shadow:0 25px 60px #00000040;margin-bottom:35px;transition:transform .3s}
+        .widget:hover{transform:translateY(-4px)}.widget h3{margin:0 0 15px;font-size:1.7rem;letter-spacing:.5px}
+        .time-box{display:flex;justify-content:space-between;align-items:center;background:#ffffff1a;padding:20px;border-radius:14px;margin-top:15px;backdrop-filter:blur(6px)}
+        .time{font-size:18px;font-weight:600}.schedule-actions button{margin-left:10px;padding:10px 16px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+        .schedule-edit{background:#facc15;color:#111827}.schedule-delete{background:#ef4444;color:#fff}
+        .schedule-box{background:#fff;padding:35px 30px;border-radius:20px;box-shadow:0 25px 60px #00000026}.schedule-box h2{margin:0 0 15px;font-size:1.8rem;color:#4f46e5}
+        .schedule-box a{display:inline-block;margin-bottom:15px;color:#4f46e5;font-weight:600;text-decoration:none}
+        .schedule-box input,.schedule-box button{box-sizing:border-box;padding:14px;margin-top:12px;width:100%;border-radius:12px;border:1px solid #c7d2fe;font-size:15px}
+        .schedule-box input:focus{outline:none;border-color:#4f46e5;box-shadow:0 0 8px #4f46e54d}
+        .schedule-box button{background:#4f46e5;color:#fff;font-weight:600;border:0;cursor:pointer}
+        .schedule-box button:hover{opacity:.9}.schedule-box label{display:block;margin-top:8px;font-size:14px;font-weight:600}
+        @media(max-width:600px){.schedule-container{margin:25px auto}.time-box{flex-direction:column;align-items:flex-start;gap:12px}.schedule-actions button{margin:8px 8px 0 0}.widget{padding:22px}}
+      `;
+      return legacyScreen(styles, `<div class="schedule-container"><div class="widget"><h3>📊 Masa Pengundian Aktif</h3>
+        <div class="time-box"><div class="time">Mula: ${escapeHTML(startText)}<br>Tamat: ${escapeHTML(endText)}</div><div class="schedule-actions"><button class="schedule-edit" type="button" onclick="document.getElementById('form').scrollIntoView({behavior:'smooth'})">Edit</button><button class="schedule-delete" type="button" data-action="clear-schedule">Padam</button></div></div></div>
+        <div class="schedule-box"><h2>🕒 Tetapan Masa Mengundi</h2><a href="#" data-page="dashboard">← Dashboard</a>
+        <form id="scheduleForm"><label for="startDate">Mula</label><input type="datetime-local" id="startDate" value="${escapeHTML(schedule.start)}" required><label for="endDate">Tamat</label><input type="datetime-local" id="endDate" value="${escapeHTML(schedule.end)}" required><button type="submit">💾 Simpan Tetapan</button></form></div></div>`);
+    }
+    function renderAudit() {
+      const groups = [...new Set(students.map(student => student.dept))];
+      const styles = `
+        .legacy-root{font-family:'Segoe UI',Tahoma,sans-serif;min-height:100vh;padding:1px 0;background:linear-gradient(135deg,#e2e8f0,#f8fafc)}
+        .audit-container{max-width:1200px;margin:40px auto;background:#fff;padding:35px;border-radius:20px;box-shadow:0 25px 60px #0000001f}
+        .audit-container h2{text-align:center;font-size:30px;color:#1e293b;margin:0 0 35px}
+        .jabatan-card{margin-bottom:22px;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #00000014}
+        .jabatan-header{background:linear-gradient(90deg,#1d2671,#2563eb);color:#fff;padding:18px 22px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:16px}
+        .jabatan-header:hover{filter:brightness(1.05)}.jabatan-stats{display:flex;gap:10px;align-items:center;font-size:13px}
+        .badge{padding:5px 12px;border-radius:20px;font-weight:600}.badge-sudah{background:#16a34a}.badge-belum{background:#dc2626}
+        .arrow{transition:transform .3s;font-size:18px}.rotate{transform:rotate(180deg)}
+        .jabatan-content{display:none;background:#f8fafc;padding:20px}
+        .audit-table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:14px;overflow:hidden}
+        .audit-table th{background:#f1f5f9;padding:14px;text-align:left;font-weight:600;color:#334155}
+        .audit-table td{padding:14px;border-bottom:1px solid #e5e7eb}.audit-table tr:hover{background:#f8fafc}
+        .status-badge{display:inline-block;padding:6px 14px;border-radius:20px;color:#fff;font-weight:600;font-size:13px}.sudah{background:#16a34a}.belum{background:#dc2626}
+        .timestamp{display:block;font-size:12px;color:#475569;margin-top:5px}
+        .audit-back{text-align:center;margin-top:35px}.audit-back a{display:inline-block;text-decoration:none;color:#2563eb;font-weight:bold;padding:12px 26px;border-radius:12px;border:2px solid #2563eb}
+        @media(max-width:700px){.audit-container{margin:15px;padding:18px}.audit-container h2{font-size:22px}.jabatan-header{padding:14px;font-size:13px}.jabatan-stats{gap:5px;font-size:10px}.badge{padding:4px 7px}.jabatan-content{overflow-x:auto;padding:10px}.audit-table{min-width:500px}}
+      `;
+      return legacyScreen(styles, `<div class="audit-container"><h2>📊 Audit Log Mengundi Pelajar (Mengikut Jabatan)</h2>
+        ${groups.map((dept, index) => {
+          const group = students.filter(student => student.dept === dept);
+          const voted = group.filter(student => student.voted).length;
+          return `<div class="jabatan-card"><div class="jabatan-header" data-action="toggle-dept" data-id="audit-${index}"><div>${escapeHTML(dept)}</div><div class="jabatan-stats"><span class="badge badge-sudah">Sudah: ${voted}</span><span class="badge badge-belum">Belum: ${group.length - voted}</span><span class="arrow">⌄</span></div></div>
+            <div class="jabatan-content" id="audit-${index}"><table class="audit-table"><tr><th>Nama Pelajar</th><th>Kad Matrik</th><th>Status Mengundi</th></tr>
+            ${group.map(student => `<tr><td>${escapeHTML(student.name)}</td><td>${escapeHTML(student.id)}</td><td><span class="status-badge ${student.voted ? "sudah" : "belum"}">${student.voted ? "Sudah Mengundi" : "Belum Mengundi"}</span>${student.voted ? '<span class="timestamp">Today · 10:42 AM</span>' : ""}</td></tr>`).join("")}</table></div></div>`;
+        }).join("")}
+        <div class="audit-back"><a href="#" data-page="dashboard">⬅ Kembali ke Dashboard</a></div></div>`);
+    }
+    function renderStudentStatus() {
+      const groups = [...new Set(students.map(student => student.dept))];
+      const styles = `
+        .legacy-root{font-family:Poppins,'Segoe UI',sans-serif;min-height:100vh;padding:30px;color:#fff;background:linear-gradient(135deg,#0f172a,#1e293b)}
+        .status-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.status-title{font-size:28px;font-weight:bold}
+        .dashboard-btn{display:inline-block;background:#38bdf8;padding:12px 18px;border-radius:10px;text-decoration:none;color:#000;font-weight:bold}
+        .stats{background:#ffffff14;padding:20px;border-radius:16px;margin-bottom:30px;backdrop-filter:blur(10px)}
+        .status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+        .dept-card{background:#ffffff14;border-radius:18px;padding:25px;backdrop-filter:blur(10px);cursor:pointer;transition:.3s}
+        .dept-card:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 15px 35px #0006}.count{font-size:42px;font-weight:bold}
+        .status-modal{position:fixed;inset:0;background:#000b;display:none;justify-content:center;align-items:center;z-index:1400;padding:16px}
+        .status-modal-box{background:#fff;color:#000;width:min(900px,100%);max-height:85vh;overflow:auto;border-radius:18px;padding:25px;animation:pop .3s ease}
+        @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+        .status-table{width:100%;border-collapse:collapse;margin-top:15px}.status-table th{background:#111827;color:#fff;padding:10px;text-align:left}
+        .status-table td{padding:10px;border-bottom:1px solid #eee}.status-button{padding:10px 16px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;margin-right:8px}
+        .btn-inactive{background:#f59e0b;color:#fff}.btn-delete{background:#dc2626;color:#fff}.close-status{float:right;border:0;background:transparent;cursor:pointer;font-size:22px}
+        @media(max-width:600px){.legacy-root{padding:18px}.status-title{font-size:22px}.status-topbar{gap:12px}.status-modal-box{padding:15px}.status-table{font-size:12px}}
+      `;
+      return legacyScreen(styles, `<div class="status-topbar"><div class="status-title">🎓 Pengurusan Pelajar</div><button class="dashboard-btn" data-page="dashboard">← Dashboard</button></div>
+        <div class="stats">Jumlah Pelajar Aktif: <b>${students.filter(student => student.status === "Active").length}</b></div>
+        <div class="status-grid">${groups.map(dept => `<div class="dept-card" data-action="open-dept" data-id="${escapeHTML(dept)}"><h2>${escapeHTML(dept)}</h2><div class="count">${students.filter(student => student.dept === dept).length}</div>Pelajar</div>`).join("")}</div>
+        <div class="status-modal" id="statusModal"><div class="status-modal-box"><button class="close-status" data-action="close-dept">✖</button><h2 id="modalTitle"></h2>
+          <label><input id="selectAllStudents" type="checkbox"> Select All</label><br><br>
+          <button class="status-button btn-inactive" data-action="bulk-inactive">Set Inactive</button><button class="status-button btn-delete" data-action="bulk-delete">Delete</button>
+          <table class="status-table"><thead><tr><th></th><th>Nama</th><th>No Matrik</th><th>Status</th></tr></thead><tbody id="studentStatusRows"></tbody></table>
+        </div></div>`);
+    }
+    function renderResults() {
+      const total = candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
+      const ranked = [...candidates].sort((a, b) => b.votes - a.votes);
+      const maxVote = ranked.length ? ranked[0].votes : 0;
+      const styles = `
+        *{box-sizing:border-box}.legacy-root{min-height:100vh;padding:1px 0;font-family:Inter,'Segoe UI',sans-serif;background:linear-gradient(120deg,#eef2ff,#f8fafc)}
+        .result-container{max-width:1150px;margin:auto;padding:30px}
+        .result-container:before{content:"";position:fixed;width:500px;height:500px;background:radial-gradient(circle,#6366f1,transparent 70%);top:-150px;left:-150px;opacity:.15;pointer-events:none}
+        .result-header{position:relative;background:#020617;color:#fff;padding:30px;border-radius:16px;text-align:center;margin-bottom:25px}
+        .result-nav{position:relative;z-index:5;margin-bottom:18px}.result-nav button{background:#020617;color:#fff;padding:10px 18px;border:0;border-radius:8px;font-weight:600}
+        .table-wrap{position:relative;background:#fff;border-radius:18px;padding:25px;box-shadow:0 30px 60px #0000001a;overflow-x:auto}
+        .results-table{width:100%;border-collapse:collapse}.results-table th{background:#020617;color:#fff;padding:16px;text-transform:uppercase;font-size:.8rem}
+        .results-table td{padding:18px 12px;border-bottom:1px solid #e5e7eb;text-align:center}.results-table tr:hover td{background:#f8fafc}
+        .result-candidate{display:flex;align-items:center;justify-content:center;gap:12px;min-width:190px}
+        .result-face{display:grid;width:55px;height:55px;flex:0 0 55px;place-items:center;border:3px solid #020617;border-radius:50%;color:#1d2671;background:#e8edff;font-size:12px;font-weight:bold}
+        .result-party{display:flex;align-items:center;justify-content:center;gap:10px}.result-party-mark{display:grid;width:50px;height:50px;place-items:center;border-radius:50%;color:#1d2671;background:#e8edff;font-size:11px;font-weight:bold}
+        .bar{width:100%;height:8px;margin-top:6px;overflow:hidden;border-radius:10px;background:#e5e7eb}.fill{height:100%;background:linear-gradient(90deg,#6366f1,#22c55e);transition:width 1s}
+        .vote-num{font-weight:700;font-size:1.2rem}.winner-row{background:linear-gradient(90deg,#ecfdf5,#f0fdf4);font-weight:700}
+        .print{text-align:right;margin-top:20px}.print button{background:#020617;color:#fff;border:0;padding:12px 22px;border-radius:10px}
+        @media(max-width:650px){.result-container{padding:15px}.result-header{padding:22px 15px}.result-header h2{font-size:18px}.table-wrap{padding:12px}.results-table{min-width:650px}}
+      `;
+      return legacyScreen(styles, `<div class="result-container"><div class="result-header"><h2>Keputusan Rasmi Undian Ahli Majlis Tertinggi Majlis Perwakilan Pelajar Kolej Vokasional Tawau</h2></div>
+        <div class="result-nav"><button type="button" data-page="dashboard">⬅ Dashboard</button></div>
+        <div class="table-wrap"><table class="results-table"><tr><th>Kedudukan</th><th>Calon</th><th>Parti</th><th>Jumlah Undi</th></tr>
+        ${ranked.map((candidate, index) => { const percent = maxVote > 0 ? Math.round(candidate.votes / maxVote * 100) : 0; return `<tr class="${candidate.votes === maxVote && maxVote > 0 ? "winner-row" : ""}"><td><b>${index + 1}</b></td><td><div class="result-candidate"><span class="result-face">${escapeHTML(initials(candidate.name))}</span><span>${escapeHTML(candidate.name)}</span></div></td><td><div class="result-party"><span class="result-party-mark">${escapeHTML(initials(candidate.party))}</span><small>${escapeHTML(candidate.party)}</small></div></td><td><div class="vote-num">${candidate.votes}</div><div class="bar"><div class="fill" style="width:${percent}%"></div></div></td></tr>`; }).join("")}
+        </table><div class="print"><button type="button" data-action="print">🖨 Cetak</button></div></div></div>`);
+    }
+    function renderVoting() {
+      const styles = `
+        .legacy-root{font-family:Arial,sans-serif;min-height:100vh;padding:1px 0;background:#eef2f7}
+        .vote-container{max-width:1200px;margin:auto;padding:20px}.notice-wrap{min-height:80vh;display:flex;align-items:center;justify-content:center}
+        .notice-card{box-sizing:border-box;width:100%;max-width:420px;padding:35px 30px;border-radius:18px;background:#fff;text-align:center;box-shadow:0 20px 40px #00000026;animation:fadeUp .6s ease}
+        .notice-icon{display:flex;width:80px;height:80px;margin:0 auto 18px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:36px}
+        .icon-red{background:linear-gradient(135deg,#ef4444,#991b1b)}.icon-green{background:linear-gradient(135deg,#22c55e,#15803d)}
+        .notice-title{margin-bottom:10px;font-size:20px;font-weight:bold}.notice-text{color:#444;font-size:15px;line-height:1.6}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .timer-box{margin-bottom:25px;padding:15px;border-radius:12px;background:#1d2671;color:#fff;text-align:center;font-size:18px;font-weight:bold}
+        .vote-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+        .vote-card{position:relative;padding:15px;border-radius:12px;background:#fff;cursor:pointer}
+        .no-calon{position:absolute;top:15px;left:-12px;display:flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:#1d2671;color:#fff}
+        .parti-header{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:8px;background:#1d2671;color:#fff}
+        .parti-header .party-logo-mark{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;border-radius:50%;color:#1d2671;background:#fff;font-size:11px;font-weight:bold}
+        .calon-photo{display:grid;width:100%;height:200px;margin-top:10px;place-items:center;object-fit:contain;background:#f4f4f4;color:#1d2671;font-size:34px;font-weight:bold}
+        .nama-calon{text-align:center;font-weight:bold;margin-top:10px}.manifesto{background:#fafafa;padding:10px;border-left:4px solid #1d2671;margin-top:8px}
+        .vote-card input{position:absolute;top:15px;right:15px;transform:scale(1.4);accent-color:#1d2671}
+        .submit-btn{display:block;margin:30px auto;padding:14px 35px;border:0;border-radius:10px;background:#1d2671;color:#fff;font-size:16px;cursor:pointer}
+        .greeting{text-align:center;font-weight:bold;margin-bottom:20px}
+        @media(max-width:600px){.vote-container{padding:14px}.vote-grid{grid-template-columns:1fr}}
+      `;
+      if (voteSubmitted) return legacyScreen(styles, `<div class="vote-container"><div class="notice-wrap"><div class="notice-card"><div class="notice-icon icon-green">✅</div><div class="notice-title">Undian Direkodkan</div><div class="notice-text">Undian anda telah berjaya direkodkan.</div></div></div></div>`);
+      return legacyScreen(styles, `<div class="vote-container"><div class="greeting">👋 Selamat mengundi</div>
+        <div class="timer-box">⏳ Masa berbaki: <span id="countdown">02j 18m 00s</span></div><h2>CALON PILIHAN RAYA MPP</h2>
+        <div class="vote-grid">${candidates.map((candidate, index) => `<label class="vote-card" data-action="select-candidate" data-index="${index}"><div class="no-calon">${String(index + 1).padStart(2, "0")}</div><div class="parti-header"><span class="party-logo-mark">${escapeHTML(initials(candidate.party))}</span><b>${escapeHTML(candidate.party)}</b></div><div class="calon-photo">${escapeHTML(initials(candidate.name))}</div><div class="nama-calon">${escapeHTML(candidate.name)}</div><div class="manifesto">${escapeHTML(candidate.manifesto)}</div><input type="radio" name="candidate" ${selectedCandidate === index ? "checked" : ""}></label>`).join("")}</div>
+        <button class="submit-btn" type="button" data-action="submit-vote">✔ Hantar Undi</button></div>`);
+    }
+    function renderLogin() {
+      const styles = `
+        .legacy-root{position:relative;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;font-family:Poppins,'Segoe UI',sans-serif;background:url('../auth/images/gambarmpp.png') no-repeat center center fixed;background-size:cover}
+        .legacy-root:before{position:absolute;inset:0;z-index:0;background:linear-gradient(135deg,#0009,#1d2671b3);backdrop-filter:blur(7px);content:""}
+        .login-box{position:relative;z-index:1;box-sizing:border-box;width:min(480px,100%);padding:40px;border-radius:18px;background:#fffffff5;box-shadow:0 30px 70px #00000073;animation:loginFade .6s ease}
+        @keyframes loginFade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .login-box h2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 15px;text-align:center;font-size:21px}.login-logo{display:block;width:auto;height:115px;max-width:42%;margin:0;object-fit:contain}
+        .login-tabs{display:flex;margin-bottom:15px}.login-tabs button{flex:1;padding:11px;border:0;background:#eee;font-weight:bold;cursor:pointer}
+        .login-tabs button.active{background:#1d2671;color:#fff}
+        .login-box input{box-sizing:border-box;width:100%;padding:12px;margin-bottom:12px;border:1px solid #c7d2fe;border-radius:10px;font-size:14px}
+        .login-submit{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#1d2671,#0f172a);color:#fff;font-size:15px;font-weight:bold;cursor:pointer}
+        .login-foot{margin-top:15px;color:#000;text-align:center;font-size:12px;font-weight:bold}
+        @media(max-width:500px){.login-box{padding:26px 22px}.login-box h2{font-size:16px}.login-logo{height:90px}}
+      `;
+      return legacyScreen(styles, `<div class="login-box"><h2><img class="login-logo" src="../auth/images/logo_mpp.png" alt="MPP KVT">SYSTEM E-VOTE MPPKVT</h2>
+        <div class="login-tabs"><button type="button" class="${loginRole === "admin" ? "active" : ""}" data-action="role-admin">Admin</button><button type="button" class="${loginRole === "student" ? "active" : ""}" data-action="role-student">Pelajar</button></div>
+        <form id="loginForm"><input type="text" id="loginId" placeholder="${loginRole === "admin" ? "Username Admin" : "No Kad Matrik"}" required>
+        <input type="password" id="loginPassword" placeholder="${loginRole === "admin" ? "Password Admin" : "No Kad Pengenalan"}" required>
+        <button type="submit" class="login-submit">Login</button></form>
+        <div class="login-foot">®️ Hak Cipta Pelajar Jabatan Teknologi Maklumat Tahun 2 Kolej Vokasional Tawau</div></div>`);
+    }
+    function renderStudentLogin() {
+      const styles = `
+        .legacy-root{font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#4e54c8,#8f94fb)}
+        .student-login-box{box-sizing:border-box;width:min(350px,100%);padding:30px;border-radius:10px;background:#fff;box-shadow:0 10px 25px #0003}
+        .student-login-box h2{text-align:center;margin:0 0 20px}.student-login-box input{box-sizing:border-box;width:100%;padding:12px;margin-bottom:15px;border:1px solid #ccc;border-radius:6px}
+        .student-login-box button{width:100%;padding:12px;border:0;border-radius:6px;background:#4e54c8;color:#fff;font-weight:bold;cursor:pointer}
+        .student-login-box button:hover{background:#3b40a4}.student-login-box .note{margin-top:15px;color:#555;text-align:center;font-size:13px}
+        .student-login-box .back{display:block;margin-top:12px;color:#4e54c8;text-align:center;font-size:12px}
+      `;
+      return legacyScreen(styles, `<div class="student-login-box"><h2>🎓 Login Pelajar</h2>
+        <form id="studentLoginForm"><input id="studentLoginId" placeholder="No Matrik" required><input id="studentLoginIc" type="password" placeholder="No Kad Pengenalan" required><button type="submit">Login & Undi</button></form>
+        <div class="note">Sistem akan mendaftar pelajar secara automatik</div><button class="back" type="button" data-page="login">Kembali ke Login Admin</button></div>`);
+    }
+    function render() {
+      const screens = { dashboard: renderDashboard, candidates: renderCandidates, voting: renderVoting, results: renderResults, students: renderStudents, admins: renderAdmins, schedule: renderSchedule, audit: renderAudit, studentStatus: renderStudentStatus, login: renderLogin, studentLogin: renderStudentLogin };
+      document.getElementById("app").innerHTML = screens[activePage]();
+    }
+    function toast(message) {
+      const root = document.getElementById("toastRoot");
+      root.innerHTML = `<div class="toast">${escapeHTML(message)}</div>`;
+      window.setTimeout(() => { root.innerHTML = ""; }, 2800);
+    }
+    function showModal(title, message, confirmLabel, onConfirm) {
+      const root = document.getElementById("overlayRoot");
+      root.innerHTML = `<div class="demo-overlay"><div class="demo-modal" role="dialog" aria-modal="true"><h2>${escapeHTML(title)}</h2><p>${escapeHTML(message)}</p><div class="demo-modal-actions"><button class="btn secondary" data-modal-cancel>Cancel</button><button class="btn" data-modal-confirm>${escapeHTML(confirmLabel)}</button></div></div></div>`;
+      root.querySelector("[data-modal-cancel]").addEventListener("click", () => { root.innerHTML = ""; });
+      root.querySelector("[data-modal-confirm]").addEventListener("click", () => { root.innerHTML = ""; onConfirm(); });
+    }
+    function openEntryModal(kind, recordId = null) {
+      const collections = { candidate: candidates, student: students };
+      const collection = collections[kind];
+      const record = recordId === null ? null : collection.find(item => (kind === "candidate" ? item.id : kind === "student" ? item.id : item.username) === recordId);
+      const isCandidate = kind === "candidate";
+      const isStudent = kind === "student";
+      const labels = isCandidate ? ["Candidate name", "Group", "Manifesto"] : isStudent ? ["Student name", "Student ID", "Department"] : ["Administrator name", "Username", "Access level"];
+      const values = record ? (isCandidate ? [record.name, record.party, record.manifesto] : isStudent ? [record.name, record.id, record.dept] : [record.name, record.username, record.role]) : ["", "", ""];
+      const heading = `${record ? "Edit" : "Add"} ${kind}`;
+      const root = document.getElementById("overlayRoot");
+      root.innerHTML = `<div class="demo-overlay"><section class="demo-modal" role="dialog" aria-modal="true"><h2>${heading}</h2>
+        <form id="entryForm"><div class="field"><label for="entryName">${labels[0]}</label><input id="entryName" value="${escapeHTML(values[0])}" required></div>
+        <div class="field"><label for="entryMeta">${labels[1]}</label><input id="entryMeta" value="${escapeHTML(values[1])}" required></div>
+        ${isCandidate ? `<div class="field"><label for="entryDetail">${labels[2]}</label><textarea id="entryDetail" required>${escapeHTML(values[2])}</textarea></div>` : `<div class="field"><label for="entryDetail">${labels[2]}</label><input id="entryDetail" value="${escapeHTML(values[2])}" required></div>`}
+        ${!isCandidate ? `<div class="field"><label for="entryStatus">Status</label><select id="entryStatus"><option ${!record || record.status === "Active" ? "selected" : ""}>Active</option><option ${record && record.status === "Inactive" ? "selected" : ""}>Inactive</option></select></div>` : ""}
+        <div class="demo-modal-actions"><button type="button" class="btn secondary" data-modal-cancel>Cancel</button><button class="btn" type="submit">${record ? "Save changes" : `Add ${kind}`}</button></div></form></section></div>`;
+      root.querySelector("[data-modal-cancel]").addEventListener("click", () => { root.innerHTML = ""; });
+      root.querySelector("#entryForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const name = root.querySelector("#entryName").value.trim();
+        const meta = root.querySelector("#entryMeta").value.trim();
+        const detail = root.querySelector("#entryDetail").value.trim();
+        const status = isCandidate ? "Active" : root.querySelector("#entryStatus").value;
+        if (isCandidate) {
+          if (record) Object.assign(record, { name, party: meta, manifesto: detail });
+          else collection.push({ id: `c-${Date.now()}`, name, party: meta, votes: 0, color: "violet", manifesto: detail });
+        } else if (isStudent) {
+          if (record) Object.assign(record, { name, id: meta, dept: detail, status });
+          else collection.push({ name, id: meta, dept: detail, status, voted: false });
+        } else if (record) {
+          Object.assign(record, { name, username: meta, role: detail, status });
+        } else {
+          collection.push({ name, username: meta, role: detail, status });
+        }
+        const saved = saveDemoValue(`${kind}s`, collection);
+        root.innerHTML = "";
+        render();
+        if (saved) toast(record ? "Changes saved." : "Added.");
+      });
+    }
+    function deleteEntry(kind, recordId) {
+      const collections = { candidate: candidates, student: students };
+      const collection = collections[kind];
+      const getId = item => kind === "candidate" ? item.id : kind === "student" ? item.id : item.username;
+      const record = collection.find(item => getId(item) === recordId);
+      if (!record) return;
+      showModal(`Delete ${kind}?`, `Remove ${record.name}?`, "Delete", () => {
+        const updated = collection.filter(item => getId(item) !== recordId);
+        if (kind === "candidate") candidates = updated;
+        else if (kind === "student") students = updated;
+        const saved = saveDemoValue(`${kind}s`, updated);
+        render();
+        if (saved) toast(`${kind[0].toUpperCase() + kind.slice(1)} deleted.`);
+      });
+    }
+    document.addEventListener("click", event => {
+      const pageButton = event.target.closest("[data-page]");
+      if (pageButton) { activePage = pageButton.dataset.page; render(); return; }
+      const actionButton = event.target.closest("[data-action]");
+      if (!actionButton) return;
+      const action = actionButton.dataset.action;
+      if (action === "open-dept") {
+        const department = actionButton.dataset.id;
+        const group = students.filter(student => student.dept === department);
+        document.getElementById("modalTitle").textContent = department;
+        document.getElementById("studentStatusRows").innerHTML = group.map(student => `<tr><td><input type="checkbox" class="selected-student" value="${escapeHTML(student.id)}"></td><td>${escapeHTML(student.name)}</td><td>${escapeHTML(student.id)}</td><td>${escapeHTML(student.status)}</td></tr>`).join("");
+        document.getElementById("selectAllStudents").checked = false;
+        document.getElementById("statusModal").style.display = "flex";
+      }
+      else if (action === "close-dept") document.getElementById("statusModal").style.display = "none";
+      else if (action === "toggle-dept") {
+        const content = document.getElementById(actionButton.dataset.id);
+        const isOpen = content.style.display === "block";
+        content.style.display = isOpen ? "none" : "block";
+        actionButton.querySelector(".arrow").classList.toggle("rotate", !isOpen);
+      }
+      else if (action === "bulk-inactive" || action === "bulk-delete") {
+        const selected = [...document.querySelectorAll(".selected-student:checked")].map(input => input.value);
+        if (!selected.length) toast("Select at least one student first.");
+        else showModal(action === "bulk-delete" ? "Delete selected students?" : "Set selected students inactive?", `${selected.length} student account(s) will be updated.`, action === "bulk-delete" ? "Delete" : "Set inactive", () => {
+          if (action === "bulk-delete") students = students.filter(student => !selected.includes(student.id));
+          else students.forEach(student => { if (selected.includes(student.id)) student.status = "Inactive"; });
+          const saved = saveDemoValue("students", students);
+          render();
+          if (saved) toast("Student records updated.");
+        });
+      }
+      else if (action === "toggle-admin") {
+        const admin = admins.find(item => item.username === actionButton.dataset.id);
+        if (admin) {
+          admin.status = admin.status === "Active" ? "Inactive" : "Active";
+          if (saveDemoValue("admins", admins)) { render(); toast("Administrator status updated."); }
+        }
+      }
+      else if (action === "clear-schedule") {
+        schedule = { start: "", end: "", name: "MPP Student Council Election 2026" };
+        if (saveDemoValue("schedule", schedule)) { render(); toast("Voting time settings cleared."); }
+      }
+      else if (action === "cancel-nomination") { pendingNomineeId = null; render(); }
+      else if (action === "add-candidate") openEntryModal("candidate");
+      else if (action === "add-student") openEntryModal("student");
+      else if (action === "edit-candidate") openEntryModal("candidate", actionButton.dataset.id);
+      else if (action === "delete-candidate") deleteEntry("candidate", actionButton.dataset.id);
+      else if (action === "delete-student") deleteEntry("student", actionButton.dataset.id);
+      else if (action === "export") toast("Export is disabled in this static demo.");
+      else if (action === "print") window.print();
+      else if (action === "role-admin" || action === "role-student") { loginRole = action === "role-admin" ? "admin" : "student"; render(); }
+      else if (action === "select-candidate") { selectedCandidate = Number(actionButton.dataset.index); render(); }
+      else if (action === "clear-vote") { selectedCandidate = -1; render(); }
+      else if (action === "submit-vote") {
+        if (selectedCandidate < 0) toast("Select a candidate before confirming your vote.");
+        else showModal("Confirm your selection?", `You selected ${candidates[selectedCandidate].name}.`, "Confirm", () => {
+          candidates[selectedCandidate].votes += 1;
+          const candidatesSaved = saveDemoValue("candidates", candidates);
+          voteSubmitted = true;
+          const voteSaved = saveDemoValue("voteSubmitted", voteSubmitted);
+          render();
+          if (candidatesSaved && voteSaved) toast("Vote recorded.");
+        });
+      }
+    });
+    document.addEventListener("change", event => {
+      if (event.target.id === "selectAllStudents") {
+        document.querySelectorAll(".selected-student").forEach(input => { input.checked = event.target.checked; });
+      }
+    });
+    document.addEventListener("input", event => {
+      if (event.target.id === "candidateSearch") { candidateFilter = event.target.value; render(); const field = document.getElementById("candidateSearch"); field.focus(); field.setSelectionRange(field.value.length, field.value.length); }
+      else if (event.target.id === "studentSearch") { studentFilter = event.target.value; render(); const field = document.getElementById("studentSearch"); field.focus(); field.setSelectionRange(field.value.length, field.value.length); }
+      else if (event.target.id === "auditSearch") {
+        const term = event.target.value.toLowerCase();
+        document.querySelectorAll("tbody tr").forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(term); });
+      }
+    });
+    document.addEventListener("submit", async event => {
+      if (event.target.id === "scheduleForm") {
+        event.preventDefault();
+        schedule = { start: document.getElementById("startDate").value, end: document.getElementById("endDate").value, name: schedule.name };
+        if (saveDemoValue("schedule", schedule)) toast("Schedule saved in this browser.");
+      }
+      else if (event.target.id === "loginForm") {
+        event.preventDefault();
+        if (loginRole === "student") {
+          const studentId = document.getElementById("loginId").value.trim();
+          if (!students.some(student => student.id.toLowerCase() === studentId.toLowerCase())) {
+            students.push({ name: "Pelajar", id: studentId, dept: "Information Technology", status: "Active", voted: false });
+            if (!saveDemoValue("students", students)) return;
+          }
+          activePage = "voting";
+        } else activePage = "dashboard";
+        render();
+        toast("Login berjaya.");
+      }
+      else if (event.target.id === "studentLoginForm") {
+        event.preventDefault();
+        const studentId = document.getElementById("studentLoginId").value.trim();
+        const existingStudent = students.find(student => student.id.toLowerCase() === studentId.toLowerCase());
+        if (existingStudent && existingStudent.status !== "Active") { toast("Akaun pelajar tidak aktif."); return; }
+        if (!existingStudent) {
+          students.push({ name: "Pelajar", id: studentId, dept: "Information Technology", status: "Active", voted: false });
+          if (!saveDemoValue("students", students)) return;
+        }
+        activePage = "voting";
+        render();
+        toast("Login berjaya.");
+      }
+      else if (event.target.id === "nominateForm") {
+        event.preventDefault();
+        const studentId = document.getElementById("nomineeId").value.trim();
+        const student = students.find(item => item.id.toLowerCase() === studentId.toLowerCase());
+        if (!student) toast("Pelajar tidak dijumpai.");
+        else if (student.status !== "Active") toast("Akaun pelajar tidak aktif.");
+        else { pendingNomineeId = student.id; render(); }
+      }
+      else if (event.target.id === "candidateConfirmForm") {
+        event.preventDefault();
+        const student = students.find(item => item.id === pendingNomineeId);
+        if (!student) { pendingNomineeId = null; render(); toast("Selected student was not found."); return; }
+        candidates.push({ id: `c-${Date.now()}`, name: student.name, party: document.getElementById("newParty").value.trim(), votes: 0, color: "violet", manifesto: document.getElementById("newManifesto").value.trim() });
+        const saved = saveDemoValue("candidates", candidates);
+        pendingNomineeId = null;
+        render();
+        if (saved) toast("Calon berjaya ditambah.");
+      }
+      else if (event.target.id === "studentAddForm") {
+        event.preventDefault();
+        const id = document.getElementById("studentId").value.trim();
+        if (students.some(student => student.id.toLowerCase() === id.toLowerCase())) { toast("Pelajar sudah wujud dalam sistem."); return; }
+        students.push({ name: document.getElementById("studentName").value.trim(), id, dept: document.getElementById("studentDept").value.trim(), status: "Active", voted: false });
+        if (saveDemoValue("students", students)) { render(); toast("Pelajar berjaya ditambah."); }
+      }
+      else if (event.target.id === "csvForm") {
+        event.preventDefault();
+        const file = document.getElementById("csvFile").files[0];
+        if (!file) { toast("Choose a CSV file first."); return; }
+        const rows = (await file.text()).split(/\r?\n/).filter(Boolean);
+        let added = 0;
+        let skipped = 0;
+        rows.slice(1).forEach(line => {
+          const columns = line.match(/("([^"]|"")*"|[^,]+)(?=,|$)/g) || [];
+          const values = columns.map(value => value.replace(/^"|"$/g, "").replace(/""/g, '"').trim());
+          if (values.length < 4 || !values[0] || !values[1]) { skipped++; return; }
+          if (students.some(student => student.id.toLowerCase() === values[1].toLowerCase())) { skipped++; return; }
+          students.push({ name: values[0], id: values[1], dept: values[3], status: "Active", voted: false });
+          added++;
+        });
+        const saved = saveDemoValue("students", students);
+        if (saved) { render(); toast(`Import siap: ${added} pelajar ditambah, ${skipped} baris dilangkau.`); }
+      }
+      else if (event.target.id === "adminAddForm") {
+        event.preventDefault();
+        const username = document.getElementById("adminUsername").value.trim();
+        if (admins.some(admin => admin.username.toLowerCase() === username.toLowerCase())) { toast("Username admin sudah wujud."); return; }
+        admins.push({ name: document.getElementById("adminName").value.trim(), username, role: "Admin", status: "Active" });
+        if (saveDemoValue("admins", admins)) { render(); toast("Admin berjaya ditambah."); }
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
